@@ -1,0 +1,86 @@
+{
+  "name": "Zillow Daily New Listings Alert (Apify)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://api.apify.com/v2/acts/benthepythondev~zillow-scraper/run-sync-get-dataset-items?clean=true&format=json",
+        "method": "post",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "name": "Authorization",
+            "value": "Bearer {{YOUR_APIFY_TOKEN}}"
+          }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "data": "{\"locations\": [\"Austin, TX\"], \"listingType\": \"forSale\", \"maxResults\": 25, \"maxPrice\": 500000, \"minBeds\": 3, \"daysOnZillow\": \"1\", \"includeDetails\": false}",
+        "parseResponse": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        },
+        "expect": []
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          { "name": "zpid", "value": "{{2.zpid}}" },
+          { "name": "address", "value": "{{2.address}}" },
+          { "name": "zip", "value": "{{2.zip}}" },
+          { "name": "price", "value": "{{2.price}}" },
+          { "name": "bedrooms", "value": "{{2.bedrooms}}" },
+          { "name": "bathrooms", "value": "{{2.bathrooms}}" },
+          { "name": "livingArea", "value": "{{2.livingArea}}" },
+          { "name": "daysOnZillow", "value": "{{2.daysOnZillow}}" },
+          { "name": "brokerName", "value": "{{2.brokerName}}" },
+          { "name": "url", "value": "{{2.url}}" }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "Zillow Search Scraper n8n & Make Workflow Templates for Apify",
+      "description": "Ready-to-import MIT-licensed n8n workflows and Make.com scenario blueprints for Zillow Search Scraper - Homes For Sale & Sold by City or ZIP on Apify.",
+      "codeRepository": "https://github.com/benthepythondev00/apify-zillow-scraper-n8n-make-templates",
+      "license": "https://opensource.org/licenses/MIT",
+      "programmingLanguage": [
+        "JSON",
+        "JavaScript",
+        "Python",
+        "Shell"
+      ],
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-25",
+      "author": {
+        "@type": "Person",
+        "name": "benthepythondev00",
+        "url": "https://github.com/benthepythondev00"
+      },
+      "about": {
+        "@type": "SoftwareApplication",
+        "name": "Zillow Search Scraper - Homes For Sale & Sold by City or ZIP",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Cloud",
+        "url": "https://apify.com/benthepythondev/zillow-scraper",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Apify Free Plan (Listing Search)",
+            "price": "0.002",
+            "priceCurrency": "USD",
+            "description": "$0.002 per saved listing ($2.00 per 1,000 listings) plus $0.00005 per run start on Apify Free plan. Optional property details: $0.003 per home."
+          },
+          {
+            "@type": "Offer",
+            "name": "Apify Gold, Platinum, and Diamond Plans (Listing Search)",
+            "price": "0.0017",
+            "priceCurrency": "USD",
+            "description": "$0.0017 per saved listing ($1.70 per 1,000 listings) plus $0.0000425 per run start on Apify Gold and above. Optional property details: $0.00255 per home."
+          }
+        ]
+      }
+    }
+  ]
+}

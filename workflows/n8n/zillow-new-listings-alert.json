@@ -1,0 +1,151 @@
+{
+  "name": "Zillow Daily New Listings Alert (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-trigger",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-location",
+              "name": "location",
+              "value": "Austin, TX",
+              "type": "string"
+            },
+            {
+              "id": "assign-max-price",
+              "name": "maxPrice",
+              "value": 500000,
+              "type": "number"
+            },
+            {
+              "id": "assign-min-beds",
+              "name": "minBeds",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "assign-max-results",
+              "name": "maxResults",
+              "value": 25,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-set-search",
+      "name": "Set Zillow Search Filters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/benthepythondev~zillow-scraper/run-sync-get-dataset-items?clean=true&format=json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ locations: [$json.location], listingType: 'forSale', maxResults: $json.maxResults, maxPrice: $json.maxPrice, minBeds: $json.minBeds, daysOnZillow: '1', includeDetails: false }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "node-apify-http",
+      "name": "Scrape New Zillow Listings (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.all().map((i) => i.json);\nconst rows = raw.length === 1 && Array.isArray(raw[0]) ? raw[0] : raw;\nconst listings = rows.filter((r) => r && (r.zpid || r.url));\nlistings.sort((a, b) => (Number(a.daysOnZillow ?? 9999) - Number(b.daysOnZillow ?? 9999)) || (Number(a.price ?? 0) - Number(b.price ?? 0)));\nreturn listings.map((row) => {\n  const price = Number(row.price || 0);\n  const area = Number(row.livingArea || 0);\n  const pricePerSqft = price > 0 && area > 0 ? Math.round((price / area) * 100) / 100 : null;\n  return { json: { zpid: row.zpid || '', address: row.address || '', city: row.city || '', state: row.state || '', zip: row.zip || '', price: row.price ?? null, bedrooms: row.bedrooms ?? null, bathrooms: row.bathrooms ?? null, livingArea: row.livingArea ?? null, pricePerSqft, daysOnZillow: row.daysOnZillow ?? null, homeType: row.homeType || '', brokerName: row.brokerName || '', has3DTour: Boolean(row.has3DTour), url: row.url || '' } };\n});"
+      },
+      "id": "node-format-alerts",
+      "name": "Sort Newest & Compute Price Per Sqft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Zillow Search Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Zillow Search Filters": {
+      "main": [
+        [
+          {
+            "node": "Scrape New Zillow Listings (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape New Zillow Listings (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Sort Newest & Compute Price Per Sqft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

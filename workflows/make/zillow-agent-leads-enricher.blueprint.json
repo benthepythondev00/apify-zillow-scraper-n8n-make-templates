@@ -1,0 +1,86 @@
+{
+  "name": "Zillow Agent & Broker Leads Enricher (Apify)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://api.apify.com/v2/acts/benthepythondev~zillow-scraper/run-sync-get-dataset-items?clean=true&format=json",
+        "method": "post",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "name": "Authorization",
+            "value": "Bearer {{YOUR_APIFY_TOKEN}}"
+          }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "data": "{\"locations\": [\"78754\"], \"listingType\": \"forSale\", \"daysOnZillow\": \"30\", \"maxResults\": 15, \"includeDetails\": true}",
+        "parseResponse": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        },
+        "expect": []
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          { "name": "zpid", "value": "{{2.zpid}}" },
+          { "name": "address", "value": "{{2.address}}" },
+          { "name": "zip", "value": "{{2.zip}}" },
+          { "name": "price", "value": "{{2.price}}" },
+          { "name": "daysOnZillow", "value": "{{2.daysOnZillow}}" },
+          { "name": "brokerName", "value": "{{2.brokerName}}" },
+          { "name": "agentName", "value": "{{2.agentName}}" },
+          { "name": "agentPhone", "value": "{{2.agentPhone}}" },
+          { "name": "mlsId", "value": "{{2.mlsId}}" },
+          { "name": "url", "value": "{{2.url}}" }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false
+    }
+  }
+}

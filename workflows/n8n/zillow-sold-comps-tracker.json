@@ -1,0 +1,145 @@
+{
+  "name": "Zillow Sold Comps Underwriting Tracker (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 7
+            }
+          ]
+        }
+      },
+      "id": "node-weekly-trigger",
+      "name": "Weekly Comps Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-location",
+              "name": "location",
+              "value": "Austin, TX",
+              "type": "string"
+            },
+            {
+              "id": "assign-days",
+              "name": "daysOnZillow",
+              "value": "30",
+              "type": "string"
+            },
+            {
+              "id": "assign-max-results",
+              "name": "maxResults",
+              "value": 50,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-set-comps",
+      "name": "Set Sold Comps Filters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/benthepythondev~zillow-scraper/run-sync-get-dataset-items?clean=true&format=json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ locations: [$json.location], listingType: 'sold', homeTypes: ['houses', 'townhomes'], daysOnZillow: $json.daysOnZillow, maxResults: $json.maxResults, includeDetails: false }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "node-apify-comps",
+      "name": "Fetch Zillow Sold Comps (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.all().map((i) => i.json);\nconst rows = raw.length === 1 && Array.isArray(raw[0]) ? raw[0] : raw;\nconst comps = rows.filter((r) => r && (r.zpid || r.url)).map((row) => {\n  const price = Number(row.price || 0);\n  const area = Number(row.livingArea || 0);\n  const taxVal = Number(row.taxAssessedValue || 0);\n  const pricePerSqft = price > 0 && area > 0 ? Math.round((price / area) * 100) / 100 : null;\n  const taxRatioPct = price > 0 && taxVal > 0 ? Math.round((price / taxVal) * 1000) / 10 : null;\n  return { zpid: row.zpid || '', address: row.address || '', zip: row.zip || '', homeStatus: row.homeStatus || '', price: row.price ?? null, soldDate: row.soldDate || '', zestimate: row.zestimate ?? null, taxAssessedValue: row.taxAssessedValue ?? null, bedrooms: row.bedrooms ?? null, bathrooms: row.bathrooms ?? null, livingArea: row.livingArea ?? null, lotSize: row.lotSize ?? null, pricePerSqft, taxRatioPct, belowTaxAssessed: price > 0 && taxVal > 0 && price < taxVal, url: row.url || '' };\n});\ncomps.sort((a, b) => (a.pricePerSqft ?? 999999) - (b.pricePerSqft ?? 999999));\nreturn comps.map((c) => ({ json: c }));"
+      },
+      "id": "node-score-comps",
+      "name": "Compute Comps Price Per Sqft & Tax Ratio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly Comps Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Sold Comps Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Sold Comps Filters": {
+      "main": [
+        [
+          {
+            "node": "Fetch Zillow Sold Comps (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Zillow Sold Comps (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Compute Comps Price Per Sqft & Tax Ratio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

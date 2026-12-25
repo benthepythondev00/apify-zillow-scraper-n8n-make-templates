@@ -1,0 +1,18 @@
+# Zillow Search Scraper n8n & Make Workflow Templates for Apify
+
+> Ready-to-import n8n workflows and Make.com scenario blueprints for Zillow Search Scraper - Homes For Sale & Sold by City or ZIP on Apify. Automates daily new-listing alerts, weekly sold-comps underwriting trackers, and agent/broker lead enrichment with no 500-result cap and no browser setup.
+
+## Core Resources
+- [README](https://github.com/benthepythondev00/apify-zillow-scraper-n8n-make-templates/blob/main/README.md): Import instructions, quickstarts, live sample response, and Apify pay-per-event pricing.
+- [n8n Workflows](https://github.com/benthepythondev00/apify-zillow-scraper-n8n-make-templates/tree/main/workflows/n8n): Three importable n8n JSON templates with tested Code nodes.
+- [Make.com Blueprints](https://github.com/benthepythondev00/apify-zillow-scraper-n8n-make-templates/tree/main/workflows/make): Three importable Make.com JSON scenario blueprints.
+- [Live Sample Response](https://github.com/benthepythondev00/apify-zillow-scraper-n8n-make-templates/blob/main/examples/live-sample-response.json): Verified live Apify dataset output from run p5zYZPdMUfU5ZQbJS (dataset raP9zt24GkYXbM5NX, build 1.0.23).
+- [Apify Actor Page](https://apify.com/benthepythondev/zillow-scraper): Actor documentation, input schema, and pay-per-event pricing.
+- [Companion MCP Wrapper Kit](https://github.com/benthepythondev00/apify-zillow-scraper-mcp): MIT-licensed Node.js and Python MCP stdio server.
+
+## Key Facts
+- Actor URL: https://apify.com/benthepythondev/zillow-scraper
+- REST Endpoint: POST https://api.apify.com/v2/acts/benthepythondev~zillow-scraper/run-sync-get-dataset-items?clean=true&format=json
+- Authentication: Authorization: Bearer <APIFY_TOKEN>
+- License: MIT
+- Last verified: 2026-12-25

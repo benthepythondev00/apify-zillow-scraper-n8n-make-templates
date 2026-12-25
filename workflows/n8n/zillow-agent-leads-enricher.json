@@ -1,0 +1,139 @@
+{
+  "name": "Zillow Agent & Broker Leads Enricher (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "node-daily-leads",
+      "name": "Daily Agent Leads Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-zip",
+              "name": "location",
+              "value": "78754",
+              "type": "string"
+            },
+            {
+              "id": "assign-max-results",
+              "name": "maxResults",
+              "value": 15,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-set-territory",
+      "name": "Set Territory ZIP",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/benthepythondev~zillow-scraper/run-sync-get-dataset-items?clean=true&format=json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ locations: [$json.location], listingType: 'forSale', maxResults: $json.maxResults, daysOnZillow: '30', includeDetails: true }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "node-apify-details",
+      "name": "Scrape Zillow Listings With Agent Details (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.all().map((i) => i.json);\nconst rows = raw.length === 1 && Array.isArray(raw[0]) ? raw[0] : raw;\nconst valid = rows.filter((r) => r && (r.zpid || r.url));\nconst prices = valid.map((r) => Number(r.price)).filter((n) => Number.isFinite(n) && n > 0).sort((a, b) => a - b);\nconst medianPrice = prices.length ? prices[Math.floor(prices.length / 2)] : null;\nreturn valid.map((row) => {\n  const price = Number(row.price || 0);\n  const area = Number(row.livingArea || 0);\n  return { json: { zpid: row.zpid || '', address: row.address || '', zip: row.zip || '', price: row.price ?? null, territoryMedianPrice: medianPrice, belowTerritoryMedian: medianPrice !== null && price > 0 && price < medianPrice, pricePerSqft: price > 0 && area > 0 ? Math.round((price / area) * 100) / 100 : null, daysOnZillow: row.daysOnZillow ?? null, brokerName: row.brokerName || '', agentName: row.agentName || '', agentPhone: row.agentPhone || '', agentEmail: row.agentEmail || '', mlsId: row.mlsId || '', detailsLevel: row.detailsLevel || 'search', url: row.url || '' } };\n});"
+      },
+      "id": "node-extract-leads",
+      "name": "Extract Agent Leads & Territory Median",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Agent Leads Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Territory ZIP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Territory ZIP": {
+      "main": [
+        [
+          {
+            "node": "Scrape Zillow Listings With Agent Details (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Zillow Listings With Agent Details (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Extract Agent Leads & Territory Median",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
